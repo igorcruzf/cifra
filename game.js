@@ -17,6 +17,12 @@
   const ROUNDS = 8;
   const CLUE_MAX = 40;
   const other = (t) => (t === 'A' ? 'B' : 'A');
+  /**
+   * Time que decifra primeiro na rodada. Partidas começadas com `alternate` revezam (Vermelho nas
+   * ímpares, Amarelo nas pares); as começadas antes disso seguem sempre com o Vermelho, para o
+   * histórico delas continuar batendo com as regras.
+   */
+  const firstTeam = (round, alternate) => (alternate && round % 2 === 0 ? 'B' : 'A');
 
   class GameError extends Error {}
   const fail = (msg) => {
@@ -229,6 +235,7 @@
             for (const t of TEAMS) {
               if (members(st, ctx, t).length < MIN_PER_TEAM) fail(`Cada time precisa de pelo menos ${MIN_PER_TEAM} pessoas.`);
             }
+            st.alternate = d.alternate === true;
             return startGame(st, ctx);
           }
           case 'rewords': {
@@ -248,7 +255,7 @@
             const texts = Array.isArray(d.texts) ? d.texts.map((x) => String(x || '').trim().slice(0, CLUE_MAX)) : [];
             if (texts.length !== 3 || texts.some((x) => !x)) fail('Escreva as 3 pistas.');
             st.clues[myTeam] = texts;
-            if (TEAMS.every((t) => st.clues[t])) startGuessing(st, 'A');
+            if (TEAMS.every((t) => st.clues[t])) startGuessing(st, firstTeam(st.round, st.alternate));
             return;
           }
           case 'passEnc': {
@@ -288,7 +295,7 @@
           case 'continue': {
             if (st.phase !== 'reveal') fail('Agora não.');
             if (!myTeam && pid !== hostId()) fail('Agora não.');
-            if (st.cur === 'A') return startGuessing(st, 'B');
+            if (st.cur === firstTeam(st.round, st.alternate)) return startGuessing(st, other(st.cur));
             return endOfRound(st, ctx);
           }
           case 'revealWords': {
@@ -335,6 +342,7 @@
       hostId: host ? host.id : null,
       phase: st.phase,
       step: st.step,
+      first: firstTeam(st.round, st.alternate),
       players: roster.active().map((p) => ({ ...person(p.id), team: TEAMS.find((t) => st.teams[t].includes(p.id)) || null })),
       teams: { A: st.teams.A.map(person), B: st.teams.B.map(person) },
       team,
@@ -365,7 +373,7 @@
     };
   }
 
-  const api = { definition, viewFor, GameError, TEAMS, MIN_PER_TEAM, MAX_PLAYERS, ROUNDS, CLUE_MAX, validCode, other };
+  const api = { definition, viewFor, GameError, TEAMS, MIN_PER_TEAM, MAX_PLAYERS, ROUNDS, CLUE_MAX, validCode, other, firstTeam };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Cifra = api;
 })(typeof window !== 'undefined' ? window : globalThis);

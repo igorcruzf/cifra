@@ -212,3 +212,27 @@ test('desempate: palavras só aparecem quando quem organiza revela', () => {
   u.act('ana', 'revealWords');
   assert.equal(u.view('bia').words.A.length, 4);
 });
+
+test('o time que decifra primeiro reveza a cada rodada; partidas antigas seguem com o Vermelho', () => {
+  const t = table(['Ana', 'Bia', 'Caio', 'Duda']);
+  t.act('ana', 'start', { alternate: true });
+  const order = [];
+  for (let r = 1; r <= 3; r++) {
+    t.clues();
+    order.push(t.st.cur, t.view('ana').first);
+    t.decode(true, false);
+    order.push(t.st.cur);
+    t.decode(true, false);
+  }
+  // rodada 1: A, depois B; rodada 2: B, depois A; rodada 3: A, depois B
+  assert.deepEqual(order, ['A', 'A', 'B', 'B', 'B', 'A', 'A', 'A', 'B']);
+
+  // log de antes da mudança (start sem `alternate`): o Vermelho sempre começa
+  const old = table(['Ana', 'Bia', 'Caio', 'Duda']);
+  old.act('ana', 'start');
+  old.clues();
+  old.decode(true, false);
+  old.decode(true, false);
+  old.clues();
+  assert.equal(old.st.cur, 'A');
+});
