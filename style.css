@@ -209,7 +209,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet h3 { margin: 0 0 6px; }
 .sheet-lead { margin: 0 0 14px; color: var(--claro-soft); font-size: 15px; line-height: 1.4; }
 .kick-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
-.kick-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--linha-escura); border-radius: 14px; }
+.kick-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--linha-escura); border-radius: 14px; }
 .kick-name { flex: 1; display: grid; font-weight: 700; }
 .kick-name small { font-weight: 500; color: var(--claro-soft); font-size: 13px; }
 .kick-btn { flex: none; border: 2px solid var(--claro-soft); background: none; border-radius: 99px; padding: 8px 12px; font-weight: 700; font-size: 14px; }
@@ -236,3 +236,7 @@ dialog.ask-dialog {
 dialog.ask-dialog::backdrop { background: rgba(10, 12, 18, 0.75); }
 .ask-msg { margin: 0 0 18px; font-size: 17px; line-height: 1.4; }
 .ask-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* convidar e trocar de jogo, lado a lado */
+.convite { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.convite .btn { width: 100%; margin: 0; }
