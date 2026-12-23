@@ -202,19 +202,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .end .team-col .notes li { background: var(--noite); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-/* ---------- pessoas ---------- */
-.sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 40; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 560px; margin: 0 auto; background: var(--noite-2); border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto; }
-.sheet.fresh { animation: entra .25s cubic-bezier(.2, .8, .2, 1); }
-.sheet h3 { margin: 0 0 6px; }
-.sheet-lead { margin: 0 0 14px; color: var(--claro-soft); font-size: 15px; line-height: 1.4; }
-.kick-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
-.kick-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--linha-escura); border-radius: 14px; }
-.kick-name { flex: 1; display: grid; font-weight: 700; }
-.kick-name small { font-weight: 500; color: var(--claro-soft); font-size: 13px; }
-.kick-btn { flex: none; border: 2px solid var(--claro-soft); background: none; border-radius: 99px; padding: 8px 12px; font-weight: 700; font-size: 14px; }
-.kick-btn.on { background: var(--claro); color: var(--tinta); }
-.kick-empty { color: var(--claro-soft); justify-content: center; }
+/* ---------- carregando ---------- */
 .loading { display: grid; place-items: center; align-content: center; gap: 18px; min-height: 60dvh; text-align: center; font-weight: 700; color: var(--claro-soft); }
 .loading .btn { padding: 0 24px; width: auto; }
 
