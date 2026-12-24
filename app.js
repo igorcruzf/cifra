@@ -26,6 +26,7 @@
     box: 'card',
     note: teamNote,
     home: homeView,
+    rules,
     screen: (st) => ({ lobby: lobbyView, clues: cluesView, guess: guessView, reveal: revealView, tiebreak: tiebreakView, end: endView })[st.phase](st),
     notice: noticeView,
     needsMe,
@@ -144,20 +145,19 @@
 
   // ---------- telas ----------
 
-  function howto() {
+  /** As regras: na tela inicial, na sala de espera e na aba "Mesa", no meio da partida. */
+  function rules() {
     return `
-      <details class="howto">
-        <summary>Como se joga</summary>
-        <ol>
-          <li>Dois times, cada um no seu canto, cada pessoa no seu celular. Cada time tem <b>4 palavras secretas</b>, numeradas de 1 a 4, que só ele vê.</li>
-          <li>Toda rodada, uma pessoa de cada time é o <b>cifrador</b> e recebe um código de 3 números, tipo <b>3 · 1 · 4</b>. Ela escreve 3 pistas, uma para cada número, ligadas ao sentido da palavra. Ex.: palavra 3 é <i>castelo</i>, pista “rei”.</li>
-          <li>As pistas aparecem para todo mundo. O time do cifrador tenta acertar o código; o cifrador fica quieto, sem caretas.</li>
-          <li>A partir da 2ª rodada, o outro time tenta <b>interceptar</b> o mesmo código, usando as pistas das rodadas anteriores.</li>
-          <li>Interceptou? Ganha uma ficha de interceptação. Seu time errou o próprio código? Ganha uma ficha de falha. <b>2 interceptações vencem; 2 falhas perdem.</b></li>
-          <li>Não vale pista pela grafia, número de letras, rima ou posição. Até 8 rodadas; empate vai para pontos e, se precisar, para adivinhar as palavras do outro time.</li>
-        </ol>
-      </details>`;
+      <ol>
+        <li>Dois times, cada um no seu canto, cada pessoa no seu celular. Cada time tem <b>4 palavras secretas</b>, numeradas de 1 a 4, que só ele vê.</li>
+        <li>Toda rodada, uma pessoa de cada time é o <b>cifrador</b> e recebe um código de 3 números, tipo <b>3 · 1 · 4</b>. Ela escreve 3 pistas, uma para cada número, ligadas ao sentido da palavra. Ex.: palavra 3 é <i>castelo</i>, pista “rei”.</li>
+        <li>As pistas aparecem para todo mundo. O time do cifrador tenta acertar o código; o cifrador fica quieto, sem caretas.</li>
+        <li>A partir da 2ª rodada, o outro time tenta <b>interceptar</b> o mesmo código, usando as pistas das rodadas anteriores.</li>
+        <li>Interceptou? Ganha uma ficha de interceptação. Seu time errou o próprio código? Ganha uma ficha de falha. <b>2 interceptações vencem; 2 falhas perdem.</b></li>
+        <li>Não vale pista pela grafia, número de letras, rima ou posição. Até 8 rodadas; empate vai para pontos e, se precisar, para adivinhar as palavras do outro time.</li>
+      </ol>`;
   }
+  const howto = () => `<details class="howto"><summary>Como se joga</summary>${rules()}</details>`;
 
   function homeView() {
     return `
