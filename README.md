@@ -14,9 +14,14 @@ Jogue em https://igorcruzf.github.io/cifra/ — faz parte da [Igoteca](https://i
    vencem; 2 falhas perdem. Até 8 rodadas; empate vai para pontos e, se precisar, para adivinhar as
    palavras do outro time.
 
+As pistas de todas as rodadas ficam guardadas em "Anotações", embaixo do número de cada uma. Quem organiza
+pode encerrar a partida antes, na aba "Mesa".
+
 A sala usa a biblioteca de salas da Igoteca (`vendor/salas.js`): a partida é um log de eventos que
 todo celular aplica com as mesmas regras (`game.js`). Fechou a aba? Abre de novo e volta para a sala.
-As palavras (`palavras.js`) são as mesmas do Sem Eco.
+As telas estão em `app.js`. As palavras (`palavras.js`) são as mesmas do Sem Eco. `/mesa.js` e `/base.js` são da
+[Igoteca](https://github.com/igorcruzf/igorcruzf.github.io), os mesmos em todos os jogos: a aba "Mesa"; a sala, os
+toques e a arrumação das telas.
 
 Inspirado na mecânica de Decrypto; nome, visual, textos e palavras são próprios.
 
@@ -24,3 +29,5 @@ Inspirado na mecânica de Decrypto; nome, visual, textos e palavras são própri
 npm start        # http://localhost:3000
 npm test
 ```
+
+`/mesa.js` e `/base.js` vêm da pasta `igorcruzf.github.io`, se ela estiver ao lado desta, ou do site.

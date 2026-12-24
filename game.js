@@ -16,6 +16,9 @@
   const MAX_PLAYERS = 16;
   const ROUNDS = 8;
   const CLUE_MAX = 40;
+  const RULES = 2;
+  /** As fases da partida. Fora delas, a sala está na espera (`lobby`) ou no fim (`end`). */
+  const LIVE = ['clues', 'guess', 'reveal', 'tiebreak'];
   const other = (t) => (t === 'A' ? 'B' : 'A');
   /**
    * Time que decifra primeiro na rodada. Partidas começadas com `alternate` revezam (Vermelho nas
@@ -43,7 +46,15 @@
   const validCode = (c) => Array.isArray(c) && c.length === 3 && c.every((n) => Number.isInteger(n) && n >= 1 && n <= 4) && new Set(c).size === 3;
   const same = (a, b) => !!a && !!b && a.every((n, i) => n === b[i]);
 
-  function definition(wordCount) {
+  /** Um número que muda quando a lista de palavras muda. */
+  function bankPrint(words) {
+    let h = 0;
+    for (const w of words) for (let i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) >>> 0;
+    return h % 100000;
+  }
+
+  /** `words`: a lista de palavras. No estado da partida só vão os índices dela. */
+  function definition(words) {
     const next = (st, phase) => {
       st.phase = phase;
       st.step += 1;
@@ -55,12 +66,12 @@
     function pickWords(st, ctx, t) {
       const current = new Set([...(st.words.A || []), ...(st.words.B || [])]);
       let pool = [];
-      for (let i = 0; i < wordCount; i++) if (!current.has(i) && !st.usedWords.includes(i)) pool.push(i);
+      for (let i = 0; i < words.length; i++) if (!current.has(i) && !st.usedWords.includes(i)) pool.push(i);
       if (pool.length < 4) {
         // usou o banco todo nesta sala: recomeça (sem repetir as palavras em jogo)
         st.usedWords = [];
         pool = [];
-        for (let i = 0; i < wordCount; i++) if (!current.has(i)) pool.push(i);
+        for (let i = 0; i < words.length; i++) if (!current.has(i)) pool.push(i);
       }
       const w = ctx.shuffle(pool).slice(0, 4);
       st.words[t] = w;
@@ -87,19 +98,27 @@
       next(st, 'clues');
     }
 
-    /** Fim da rodada: alguém venceu? Empate vai para desempate (pontos, depois palavras). */
-    function endOfRound(st, ctx) {
+    /** Com a rodada completa: `null` se a partida continua; senão, quem venceu e por quê. Sem `winner`, o empate vai para as palavras. */
+    function verdict(st) {
       const tk = st.tokens;
       const wins = TEAMS.filter((t) => tk[t].int >= 2 || tk[other(t)].mis >= 2);
-      if (wins.length === 1) return finish(st, wins[0], tk[wins[0]].int >= 2 ? 'int' : 'mis');
-      if (wins.length === 2 || st.round >= ROUNDS) {
-        const score = (t) => tk[t].int - tk[t].mis;
-        if (score('A') !== score('B')) return finish(st, score('A') > score('B') ? 'A' : 'B', 'pontos');
-        st.result = null;
-        st.tbShown = false;
-        return next(st, 'tiebreak');
-      }
-      newRound(st, ctx);
+      if (wins.length === 1) return { winner: wins[0], why: tk[wins[0]].int >= 2 ? 'int' : 'mis' };
+      if (!wins.length && st.round < ROUNDS) return null;
+      const score = (t) => tk[t].int - tk[t].mis;
+      if (score('A') === score('B')) return { winner: null };
+      return { winner: score('A') > score('B') ? 'A' : 'B', why: 'pontos' };
+    }
+
+    /** O segundo time da rodada já foi revelado. */
+    const roundDone = (st) => st.phase === 'reveal' && st.cur !== firstTeam(st.round, st.alternate);
+
+    function endOfRound(st, ctx) {
+      const v = verdict(st);
+      if (!v) return newRound(st, ctx);
+      if (v.winner) return finish(st, v.winner, v.why);
+      st.result = null;
+      st.tbShown = false;
+      next(st, 'tiebreak');
     }
     function finish(st, winner, why) {
       st.result = { winner, why };
@@ -150,7 +169,9 @@
 
     return {
       id: 'cifra',
-      version: 1,
+      // suba RULES quando mudar o resultado de algum evento (celulares com versões diferentes
+      // divergiriam). Mudar as palavras também muda a versão, sozinho.
+      version: RULES * 100000 + bankPrint(words),
       maxPlayers: MAX_PLAYERS,
 
       setup() {
@@ -295,8 +316,7 @@
           case 'continue': {
             if (st.phase !== 'reveal') fail('Agora não.');
             if (!myTeam && pid !== hostId()) fail('Agora não.');
-            if (st.cur === firstTeam(st.round, st.alternate)) return startGuessing(st, other(st.cur));
-            return endOfRound(st, ctx);
+            return roundDone(st) ? endOfRound(st, ctx) : startGuessing(st, other(st.cur));
           }
           case 'revealWords': {
             if (st.phase !== 'tiebreak') fail('Agora não.');
@@ -310,6 +330,14 @@
             if (!st.tbShown) fail('Revele as palavras primeiro.');
             if (!['A', 'B', 'empate'].includes(d.winner)) fail('Resultado inválido.');
             return finish(st, d.winner === 'empate' ? null : d.winner, 'palavras');
+          }
+          case 'finish': {
+            // Encerrar antes: ninguém vence, e a rodada em andamento não conta. Se a revelação que está na tela já decidiu
+            // a partida, ela não foi encerrada antes: acabou.
+            if (pid !== hostId()) fail('Só quem organiza a sala encerra a partida.');
+            if (!LIVE.includes(st.phase)) fail('Não tem partida rolando.');
+            const v = roundDone(st) && verdict(st);
+            return v && v.winner ? finish(st, v.winner, v.why) : finish(st, null, 'encerrada');
           }
           case 'lobby': {
             if (pid !== hostId()) fail('Só quem organiza a sala.');
@@ -373,7 +401,7 @@
     };
   }
 
-  const api = { definition, viewFor, GameError, TEAMS, MIN_PER_TEAM, MAX_PLAYERS, ROUNDS, CLUE_MAX, validCode, other, firstTeam };
+  const api = { definition, viewFor, GameError, TEAMS, LIVE, MIN_PER_TEAM, MAX_PLAYERS, ROUNDS, CLUE_MAX, validCode, other, firstTeam };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Cifra = api;
 })(typeof window !== 'undefined' ? window : globalThis);

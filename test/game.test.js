@@ -3,8 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const Salas = require('../vendor/salas.js');
 const C = require('../game.js');
+const WORDS = require('../palavras.js');
 
-const GAME = C.definition(600);
+const GAME = C.definition(WORDS);
 
 function table(names) {
   const events = [];
@@ -235,4 +236,80 @@ test('o time que decifra primeiro reveza a cada rodada; partidas antigas seguem 
   old.decode(true, false);
   old.clues();
   assert.equal(old.st.cur, 'A');
+});
+
+test('encerrar a partida: só quem organiza, em qualquer fase da partida, sem vencedor', () => {
+  const t = table(['Ana', 'Bia', 'Caio', 'Duda']);
+  assert.throws(() => t.act('ana', 'finish'), /Não tem partida rolando/);
+  const ended = (tokens) => {
+    assert.throws(() => t.act('bia', 'finish'), /organiza/);
+    t.act('ana', 'finish');
+    assert.equal(t.st.phase, 'end');
+    assert.deepEqual(t.st.result, { winner: null, why: 'encerrada' });
+    assert.deepEqual(t.st.tokens, tokens, 'as fichas ficam como estavam');
+    assert.equal(t.view('bia').words.A.length, 4, 'as palavras dos dois times aparecem');
+    assert.throws(() => t.act('ana', 'finish'), /Não tem partida rolando/);
+  };
+  const none = { int: 0, mis: 0 };
+
+  t.act('ana', 'start');
+  assert.equal(t.st.phase, 'clues');
+  ended({ A: none, B: none });
+
+  t.act('ana', 'start');
+  t.clues();
+  t.decode(false);
+  assert.equal(t.st.phase, 'guess');
+  t.act(t.member('B', true), 'code', { kind: 'own', code: t.st.codes.B });
+  assert.equal(t.st.phase, 'reveal');
+  ended({ A: { int: 0, mis: 1 }, B: none });
+
+  t.act('ana', 'start');
+  for (let r = 0; r < C.ROUNDS; r++) {
+    t.clues();
+    t.decode(true, false);
+    t.decode(true, false);
+  }
+  assert.equal(t.st.phase, 'tiebreak');
+  ended({ A: none, B: none });
+});
+
+test('palpite de quem ainda não sabia que a partida foi encerrada não vale', () => {
+  const t = table(['Ana', 'Bia', 'Caio', 'Duda']);
+  t.act('ana', 'start');
+  t.clues();
+  const { step } = t.st;
+  t.act('ana', 'finish');
+  assert.throws(() => t.act('bia', 'code', { kind: 'own', code: [1, 2, 3], step }), /já passou/);
+  assert.equal(t.st.log.length, 0);
+});
+
+test('encerrar com a última revelação da rodada na tela: se ela decidiu a partida, vale', () => {
+  /** O time A erra o próprio código em toda rodada; para na revelação de número `stop`, sem continuar. */
+  const until = (stop) => {
+    const t = table(['Ana', 'Bia', 'Caio', 'Duda']);
+    t.act('ana', 'start');
+    for (let n = 1; n <= stop; n++) {
+      if (t.st.phase === 'clues') t.clues();
+      const team = t.st.cur;
+      const code = t.st.codes[team];
+      const wrong = [code[1], code[0], code[2]];
+      if (t.st.round > 1) t.act(t.member(C.other(team)), 'code', { kind: 'opp', code: wrong });
+      t.act(t.member(team, true), 'code', { kind: 'own', code: team === 'A' ? wrong : code });
+      if (n < stop) t.act(t.member(team), 'continue');
+    }
+    t.act('ana', 'finish');
+    return t.st.result;
+  };
+  const early = { winner: null, why: 'encerrada' };
+  assert.deepEqual(until(2), early, 'uma falha só não decide');
+  assert.deepEqual(until(3), early, 'falta o outro time revelar');
+  assert.deepEqual(until(4), { winner: 'B', why: 'mis' });
+});
+
+test('a versão muda com a regra e com a lista de palavras', () => {
+  assert.equal(Math.floor(GAME.version / 100000), 2);
+  assert.equal(C.definition([...WORDS]).version, GAME.version);
+  assert.notEqual(C.definition([...WORDS.slice(1), 'girafa-de-pelúcia']).version, GAME.version);
+  assert.notEqual(C.definition([WORDS[1], WORDS[0], ...WORDS.slice(2)]).version, GAME.version, 'a ordem também conta: as palavras viajam pelo índice');
 });
