@@ -1,6 +1,6 @@
 # Cifra
 
-Jogo de times para jogar na mesma sala, **cada um no seu celular**. De 4 a 16 pessoas, em dois times
+Jogo de times para jogar na mesma sala, **cada um no seu celular**. De 4 pessoas para cima, em dois times
 (Vermelho e Amarelo).
 
 Jogue em https://igorcruzf.github.io/cifra/ — faz parte da [Igoteca](https://igorcruzf.github.io/).

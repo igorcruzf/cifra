@@ -13,10 +13,9 @@
 
   const TEAMS = ['A', 'B'];
   const MIN_PER_TEAM = 2;
-  const MAX_PLAYERS = 16;
   const ROUNDS = 8;
   const CLUE_MAX = 40;
-  const RULES = 2;
+  const RULES = 3;
   /** As fases da partida. Fora delas, a sala está na espera (`lobby`) ou no fim (`end`). */
   const LIVE = ['clues', 'guess', 'reveal', 'tiebreak'];
   const other = (t) => (t === 'A' ? 'B' : 'A');
@@ -172,7 +171,7 @@
       // suba RULES quando mudar o resultado de algum evento (celulares com versões diferentes
       // divergiriam). Mudar as palavras também muda a versão, sozinho.
       version: RULES * 100000 + bankPrint(words),
-      maxPlayers: MAX_PLAYERS,
+      // sem maxPlayers: entra quem quiser
 
       setup() {
         return {
@@ -401,7 +400,7 @@
     };
   }
 
-  const api = { definition, viewFor, GameError, TEAMS, LIVE, MIN_PER_TEAM, MAX_PLAYERS, ROUNDS, CLUE_MAX, validCode, other, firstTeam };
+  const api = { definition, viewFor, GameError, TEAMS, LIVE, MIN_PER_TEAM, ROUNDS, CLUE_MAX, validCode, other, firstTeam };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Cifra = api;
 })(typeof window !== 'undefined' ? window : globalThis);

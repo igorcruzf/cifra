@@ -308,7 +308,7 @@ test('encerrar com a última revelação da rodada na tela: se ela decidiu a par
 });
 
 test('a versão muda com a regra e com a lista de palavras', () => {
-  assert.equal(Math.floor(GAME.version / 100000), 2);
+  assert.equal(Math.floor(GAME.version / 100000), 3);
   assert.equal(C.definition([...WORDS]).version, GAME.version);
   assert.notEqual(C.definition([...WORDS.slice(1), 'girafa-de-pelúcia']).version, GAME.version);
   assert.notEqual(C.definition([WORDS[1], WORDS[0], ...WORDS.slice(2)]).version, GAME.version, 'a ordem também conta: as palavras viajam pelo índice');

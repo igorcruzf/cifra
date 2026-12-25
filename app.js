@@ -188,7 +188,7 @@
         <div class="code-tiles" aria-label="Código da sala ${st.code.split('').join(' ')}">${st.code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
         <div class="convite"><button class="btn btn-line" data-action="share">Convidar</button>${trocaBtn('btn btn-line')}</div>
         <div class="team-cols">${col('A')}${col('B')}</div>
-        <p class="hint small">Cada time senta junto, longe do outro. Vale de 2 a 8 por time.</p>
+        <p class="hint small">Cada time senta junto, longe do outro. Precisa de 2 ou mais por time.</p>
         ${isHost(st) ? '<button class="btn btn-line" data-action="shuffleTeams">Sortear os times</button>' : ''}
         ${howto()}
       </section>
